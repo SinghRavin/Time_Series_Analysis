@@ -1,0 +1,300 @@
+---
+title: "STAT_5160_Final_Project"
+author: "Ravinder Singh"
+date: "April 30, 2020"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(forecast)
+library(TSA)
+library(aTSA)
+library(hydroGOF)
+```
+
+```{r}
+aus_data = read.table("G:/BGSU_MSAS/As_a_Student/Spring_2020/STAT_5160/Project/Australiandata_Training.txt")
+austimeseries = ts(aus_data)
+plot.ts(austimeseries)
+```
+
+```{r}
+adf.test(austimeseries)
+```
+
+```{r}
+austimeseriesdiff1 = diff(austimeseries, differences=1)
+plot(austimeseriesdiff1, main = "Australian Data")
+```
+
+```{r}
+adf.test(austimeseriesdiff1)
+```
+
+```{r}
+acf(austimeseriesdiff1, lag.max=20) 
+```
+
+```{r}
+pacf(austimeseriesdiff1, lag.max=20) 
+```
+
+```{r}
+m1.aus = arima(austimeseries, order = c(1,1,1))
+m2.aus = arima(austimeseries, order = c(1,1,0))
+m3.aus = arima(austimeseries, order = c(1,0,1))
+m4.aus = arima(austimeseries, order = c(1,0,0))
+m5.aus = arima(austimeseries, order = c(0,1,1))
+m6.aus = arima(austimeseries, order = c(0,1,0))
+m7.aus = arima(austimeseries, order = c(0,0,1))
+m8.aus = arima(austimeseries, order = c(0,0,0))
+```
+
+```{r}
+m1.aus
+m2.aus
+m3.aus
+m4.aus
+m5.aus
+m6.aus
+m7.aus
+m8.aus
+```
+
+```{r}
+ausvalidation <- c(81.944,82.119,82.291,82.46,82.627,82.794,82.959,83.122,83.281,83.436);
+```
+
+```{r}
+m1.auspredicted <- predict(m1.aus, n.ahead = 10)
+m1.auspredict <- m1.auspredicted$pred
+
+m2.auspredicted <- predict(m2.aus, n.ahead = 10)
+m2.auspredict <- m2.auspredicted$pred
+
+m3.auspredicted <- predict(m3.aus, n.ahead = 10)
+m3.auspredict <- m3.auspredicted$pred
+
+m4.auspredicted <- predict(m4.aus, n.ahead = 10)
+m4.auspredict <- m4.auspredicted$pred
+
+m5.auspredicted <- predict(m5.aus, n.ahead = 10)
+m5.auspredict <- m5.auspredicted$pred
+
+m6.auspredicted <- predict(m6.aus, n.ahead = 10)
+m6.auspredict <- m6.auspredicted$pred
+
+m7.auspredicted <- predict(m7.aus, n.ahead = 10)
+m7.auspredict <- m7.auspredicted$pred
+
+m8.auspredicted <- predict(m8.aus, n.ahead = 10)
+m8.auspredict <- m8.auspredicted$pred
+```
+
+```{r}
+round(rmse(m1.auspredict, ausvalidation),4)
+round(mae(m1.auspredict, ausvalidation),4)
+```
+
+```{r}
+round(rmse(m2.auspredict, ausvalidation),4)
+round(mae(m2.auspredict, ausvalidation),4)
+```
+
+```{r}
+round(rmse(m3.auspredict, ausvalidation),4)
+round(mae(m3.auspredict, ausvalidation),4)
+```
+
+```{r}
+round(rmse(m4.auspredict, ausvalidation),4)
+round(mae(m4.auspredict, ausvalidation),4)
+```
+
+```{r}
+round(rmse(m5.auspredict, ausvalidation),4)
+round(mae(m5.auspredict, ausvalidation),4)
+```
+
+```{r}
+round(rmse(m6.auspredict, ausvalidation),4)
+round(mae(m6.auspredict, ausvalidation),4)
+```
+
+```{r}
+round(rmse(m7.auspredict, ausvalidation),4)
+round(mae(m7.auspredict, ausvalidation),4)
+```
+
+```{r}
+round(rmse(m8.auspredict, ausvalidation),4)
+round(mae(m8.auspredict, ausvalidation),4)
+```
+
+```{r}
+auto.arima(austimeseries)
+auto.arima(austimeseriesdiff1)
+```
+
+```{r}
+austimeseriesarima <- stats::arima(austimeseries, order=c(0,1,1)) # fit an ARIMA(0,1,?????1) model
+austimeseriesarima
+```
+
+```{r}
+ts.plot(austimeseries)
+
+austimeseries_fit <- austimeseries - residuals(austimeseriesarima)
+points(austimeseries_fit, type = "l", col = 2, lty = 2)
+checkresiduals(austimeseriesarima)
+```
+
+```{r}
+tsdiag(austimeseriesarima)
+```
+
+```{r}
+Box.test(austimeseriesarima$residuals, lag=20, type="Ljung-Box")
+```
+
+```{r}
+austimeseriesforecasts <- forecast::forecast(austimeseriesarima, h = 18)
+austimeseriesforecasts
+
+```
+
+```{r}
+plot(austimeseriesforecasts)
+```
+
+```{r}
+autoplot(austimeseriesforecasts, x = 'time in years', y = 'Mortality rate')
+```
+
+```{r}
+plot.ts(austimeseriesforecasts$residuals)
+```
+
+```{r}
+Box.test(austimeseriesforecasts$residuals, lag=20, type="Ljung-Box")
+```
+
+```{r}
+austimeseriesarima_lag1 = lag(austimeseries,1)
+austimeseriesarima_lag2 = lag(austimeseries,2)
+
+
+austimesries_y =cbind(austimeseries, austimeseriesarima_lag1, austimeseriesarima_lag2)
+
+ausregressfit = lm(austimesries_y[,1]~austimesries_y[,2]+austimesries_y[,3])
+
+
+summary(ausregressfit)
+
+```
+
+```{r}
+checkresiduals(ausregressfit)
+```
+
+```{r}
+plot(ausregressfit$fit, ausregressfit$residuals)
+```
+
+```{r}
+acf(ausregressfit$residuals, xlim=c(1,18))
+```
+
+```{r}
+Box.test(ausregressfit$residuals, lag=20, type="Ljung-Box")
+```
+
+```{r}
+auspredicted <- predict(austimeseriesarima, n.ahead = 10)
+
+auspredict <-auspredicted$pred
+
+
+ausvalidation <- c(81.944,82.119,82.291,82.46,82.627,82.794,82.959,83.122,83.281,83.436)
+```
+
+```{r}
+rmse0 <- rmse(auspredict, ausvalidation)
+
+mae0 <- mae(auspredict, ausvalidation)
+austimeseriesarima1 <- arima(austimeseries, order=c(1,1,1)) # fit an ARIMA(1,0,?????1) model
+austimeseriesarima1
+rmse0
+mae0
+```
+
+```{r}
+auspredicted1 <- predict(austimeseriesarima1, n.ahead = 10)
+auspredict1 <-auspredicted1$pred
+
+rmse1 <- rmse(auspredict1, ausvalidation)# comparison with ARIMA(1,1,1) model
+mae1 <- mae(auspredict1, ausvalidation)
+rmse1
+mae1
+```
+
+```{r}
+austimeseriesarima2 <- arima(austimeseries, order=c(0,0,1)) # fit an ARIMA(0,0,?????1) model
+austimeseriesarima2
+
+```
+
+```{r}
+auspredicted2 <- predict(austimeseriesarima2, n.ahead = 10)
+auspredict2 <-auspredicted2$pred
+
+rmse2 <-rmse(auspredict2, ausvalidation)   # comaprion with MA(1) model
+mae2 <- mae(auspredict2, ausvalidation)
+rmse2
+mae2
+```
+
+```{r}
+austimeseriesarima3 <- arima(austimeseries, order=c(1,0,0)) # fit an ARIMA(1,0,0) model
+austimeseriesarima3
+auspredicted3 <- predict(austimeseriesarima3, n.ahead = 10)
+auspredict3 <-auspredicted3$pred
+
+rmse3 <- rmse(auspredict3, ausvalidation)   # comaprion with AR(1) model
+mae3 <- mae(auspredict3, ausvalidation)
+rmse3
+mae3
+```
+
+```{r}
+austimeseriesarima4 <- arima(austimeseries, order=c(1,0,1)) # fit an ARIMA(1,0,?????1) model
+## Warning in arima(ustimeseries, order = c(1, 0, 1)): possible convergence
+## problem: optim gave code = 1
+austimeseriesarima4
+auspredicted4 <- predict(austimeseriesarima4, n.ahead = 10)
+auspredict4 <-auspredicted4$pred
+
+rmse4 <- rmse(auspredict4, ausvalidation) # comaprion with ARMA(1,1) model
+mae4 <- mae(auspredict4, ausvalidation)
+rmse4
+mae4
+```
+
+```{r}
+rmse0
+rmse1
+rmse2
+rmse3
+rmse4
+
+mae0
+mae1
+mae2
+mae3
+mae4
+```
+

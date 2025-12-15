@@ -1,0 +1,221 @@
+---
+title: "STAT5160_Project_Combined_File"
+author: "Ravinder Singh"
+date: "May 15, 2020"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(forecast)
+library(TSA)
+library(aTSA)
+library(hydroGOF)
+library(grid)
+```
+
+```{r}
+us_data = read.table("G:/BGSU_MSAS/As_a_Student/Spring_2020/STAT_5160/Project/USdata_Training.txt")
+ustimeseries = ts(us_data,frequency=1, start=c(1901,1))
+```
+
+```{r}
+aus_data = read.table("G:/BGSU_MSAS/As_a_Student/Spring_2020/STAT_5160/Project/Australiandata_Training.txt")
+austimeseries = ts(aus_data,frequency=1, start=c(1921,1))
+```
+
+```{r}
+comb_ts <- cbind(ustimeseries, austimeseries)
+plot.ts(comb_ts, plot.type = "single",col = c("blue","gold"), ylab = "Life Expectancy (years)")
+legend("topleft", legend=c("US", "Australia"), col = c("blue","gold"), lty = 1)
+```
+
+```{r}
+adf.test(ustimeseries)
+adf.test(austimeseries)
+```
+
+```{r}
+ustimeseriesdiff1 = diff(ustimeseries, differences=1)
+austimeseriesdiff1 = diff(austimeseries, differences=1)
+```
+
+```{r}
+comb_ts <- cbind(ustimeseriesdiff1, austimeseriesdiff1)
+plot.ts(comb_ts, plot.type = "single",col = c("blue","gold"), ylab = "Lag-1 Difference")
+legend("topright", legend=c("US", "Australia"), col = c("blue","gold"), lty = 1)
+```
+
+```{r}
+adf.test(ustimeseriesdiff1)
+adf.test(austimeseriesdiff1)
+```
+
+```{r}
+par(mfrow=c(1,2), oma=c(1.5,2,1,1))
+acf(ustimeseriesdiff1, col = "blue", main = "")
+legend("topright", legend=c("US"), col = c("blue"), lty = 1)
+acf(austimeseriesdiff1, col = "gold", main = "")
+legend("topright", legend=c("Australia"), col = c("gold"), lty = 1)
+mtext("Lag-1 Difference Data", outer = TRUE, cex = 1.5)
+```
+
+
+
+```{r}
+par(mfrow=c(1,2), oma=c(1.5,2,1,1))
+pacf(ustimeseriesdiff1, col = "blue", main = "")
+legend("topright", legend=c("US"), col = c("blue"), lty = 1)
+pacf(austimeseriesdiff1, col = "gold", main = "")
+legend("topright", legend=c("Australia"), col = c("gold"), lty = 1)
+mtext("Lag-1 Difference Data", outer = TRUE, cex = 1.5)
+```
+
+```{r}
+m1.us = arima(ustimeseries, order = c(1,1,1))
+m2.us = arima(ustimeseries, order = c(1,1,0))
+m3.us = arima(ustimeseries, order = c(1,0,1))
+m4.us = arima(ustimeseries, order = c(1,0,0))
+m5.us = arima(ustimeseries, order = c(0,1,1))
+m6.us = arima(ustimeseries, order = c(0,1,0))
+m7.us = arima(ustimeseries, order = c(0,0,1))
+m8.us = arima(ustimeseries, order = c(0,0,0))
+```
+
+```{r}
+m1.us
+m2.us
+m3.us
+m4.us
+m5.us
+m6.us
+m7.us
+m8.us
+```
+
+```{r}
+usvalidation <- c(78.652, 78.777, 78.862, 78.909, 78.922, 78.910, 78.885, 78.861, 78.851, 78.862);
+```
+
+```{r}
+m1.uspredicted <- predict(m1.us, n.ahead = 10)
+m1.uspredict <- m1.uspredicted$pred
+
+m2.uspredicted <- predict(m2.us, n.ahead = 10)
+m2.uspredict <- m2.uspredicted$pred
+
+m3.uspredicted <- predict(m3.us, n.ahead = 10)
+m3.uspredict <- m3.uspredicted$pred
+
+m4.uspredicted <- predict(m4.us, n.ahead = 10)
+m4.uspredict <- m4.uspredicted$pred
+
+m5.uspredicted <- predict(m5.us, n.ahead = 10)
+m5.uspredict <- m5.uspredicted$pred
+
+m6.uspredicted <- predict(m6.us, n.ahead = 10)
+m6.uspredict <- m6.uspredicted$pred
+
+m7.uspredicted <- predict(m7.us, n.ahead = 10)
+m7.uspredict <- m7.uspredicted$pred
+
+m8.uspredicted <- predict(m8.us, n.ahead = 10)
+m8.uspredict <- m8.uspredicted$pred
+```
+
+```{r}
+round(rmse(m1.uspredict, usvalidation),4)
+round(mae(m1.uspredict, usvalidation),4)
+```
+
+```{r}
+round(rmse(m2.uspredict, usvalidation),4)
+round(mae(m2.uspredict, usvalidation),4)
+```
+
+```{r}
+round(rmse(m3.uspredict, usvalidation),4)
+round(mae(m3.uspredict, usvalidation),4)
+```
+
+```{r}
+round(rmse(m4.uspredict, usvalidation),4)
+round(mae(m4.uspredict, usvalidation),4)
+```
+
+```{r}
+round(rmse(m5.uspredict, usvalidation),4)
+round(mae(m5.uspredict, usvalidation),4)
+```
+
+```{r}
+round(rmse(m6.uspredict, usvalidation),4)
+round(mae(m6.uspredict, usvalidation),4)
+```
+
+```{r}
+round(rmse(m7.uspredict, usvalidation),4)
+round(mae(m7.uspredict, usvalidation),4)
+```
+
+```{r}
+round(rmse(m8.uspredict, usvalidation),4)
+round(mae(m8.uspredict, usvalidation),4)
+```
+
+```{r}
+auto.arima(ustimeseries, allowdrift = FALSE)
+```
+
+```{r}
+auto.arima(austimeseries, allowdrift = FALSE)
+```
+
+```{r}
+par(mfrow=c(1,2), oma=c(1.5,2,1,1))
+ustimeseriesfinalmodel <- stats::arima(ustimeseries, order=c(1,1,0))
+ts.plot(ustimeseries, col = "blue", ylab = "Life Expectancy (years)")
+points(ustimeseries - residuals(ustimeseriesfinalmodel), type = "l", col = "red", lty = 2)
+legend("bottomright", legend=c("US Actual", "US fitted"), col = c("blue", "red"), lty = c(1,2))
+
+austimeseriesfinalmodel <- stats::arima(austimeseries, order=c(0,1,0))
+ts.plot(austimeseries, col = "gold", ylab = "Life Expectancy (years)")
+points(austimeseries - residuals(austimeseriesfinalmodel), type = "l", col = 2, lty = 2)
+legend("topleft", legend=c("Australia Actual", "Australia fitted"), col = c("gold", "red"), lty = c(1,2))
+```
+
+```{r}
+ustimeseries_lag1 = lag(ustimeseries,1)
+ustimeseries_lag2 = lag(ustimeseries,2)
+ustimesries_y = cbind(ustimeseries, ustimeseries_lag1, ustimeseries_lag2)
+usregressfit = lm(ustimesries_y[,1]~ustimesries_y[,2]+ustimesries_y[,3])
+summary(usregressfit)
+```
+
+```{r}
+austimeseries_lag1 = lag(austimeseries,1)
+austimeseries_lag2 = lag(austimeseries,2)
+austimesries_y = cbind(austimeseries, austimeseries_lag1, austimeseries_lag2)
+ausregressfit = lm(austimesries_y[,1]~austimesries_y[,2]+austimesries_y[,3])
+summary(ausregressfit)
+```
+
+```{r}
+checkresiduals(ustimeseriesfinalmodel);
+checkresiduals(austimeseriesfinalmodel);
+```
+
+```{r}
+par(mfrow=c(1,2), oma=c(1.5,2,1,1))
+ustimeseriesforecasts <- forecast::forecast(ustimeseriesfinalmodel, h = 10)
+plot(ustimeseriesforecasts, col = "blue", ylab = "Life Expectancy (years)", xlab = "Time", main = "")
+legend("topleft", legend=c("US"), col = c("blue"), lty = 1)
+austimeseriesforecasts <- forecast::forecast(austimeseriesfinalmodel, h = 10)
+plot(austimeseriesforecasts, col = "gold", ylab = "Life Expectancy (years)", xlab = "Time", main = "")
+legend("topleft", legend=c("Australia"), col = c("gold"), lty = 1)
+mtext("Forecast for next 10 years", outer = TRUE, cex = 1.5)
+```
+

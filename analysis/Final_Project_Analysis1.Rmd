@@ -1,0 +1,80 @@
+---
+title: "STAT_5160_Final_Project"
+author: "Ravinder Singh"
+date: "April 28, 2020"
+output:
+  word_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(forecast)
+library(TSA)
+library(aTSA)
+```
+
+
+```{r}
+USdata = read.table("G:/BGSU_MSAS/As_a_Student/Spring_2020/STAT_5160/Project/USdata_Training.txt")
+USdata_ts = ts(USdata)
+adf.test(USdata_ts)
+auto.arima(USdata_ts)
+```
+
+Original data is not even stationary.
+
+```{r}
+USdatalag1 = diff(USdata_ts,1)
+USdatalag2 = diff(USdata_ts,2)
+USdatalag3 = diff(USdata_ts,3)
+```
+
+```{r}
+adf.test(USdatalag1)
+auto.arima(USdatalag1)
+acf(USdatalag1)
+pacf(USdatalag1)
+```
+
+Weak stationarity holds. Lag1 has tendencies of MA(1), same as Atul's findings.
+
+```{r}
+adf.test(USdatalag2)
+auto.arima(USdatalag2)
+acf(USdatalag2)
+pacf(USdatalag2)
+```
+
+
+There seems to be the case that lag2 has MA(2) tendencies. Also, they are weakly stationary.
+
+
+```{r}
+adf.test(USdatalag3)
+auto.arima(USdatalag3)
+acf(USdatalag3)
+pacf(USdatalag3)
+```
+
+Also, very interesting to find that lag 3 is AR(3), and the data is stationary.
+
+
+```{r}
+model1 = arima(USdatalag1, order = c(0,0,1))
+predict(model1,n.ahead = 10)
+```
+
+```{r}
+model2 = arima(USdatalag2, order = c(0,0,2))
+predict(model2,n.ahead = 10)
+```
+
+```{r}
+model3 = arima(USdatalag3, order = c(3,0,0))
+predict(model3,n.ahead = 10)
+```
+
